@@ -19,6 +19,7 @@ kramdown:
     disable: false
 
 permalink: /journal/:year/:month/:day/:title/
+future: true
 
 # Collections
 collections:
