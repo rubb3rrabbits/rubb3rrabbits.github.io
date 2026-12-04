@@ -1,0 +1,23 @@
+{% assign raw_status = include.status | default: "idea" | downcase | strip %}
+{% case raw_status %}
+  {% when "building" %}
+    {% assign status_label = "Building" %}
+    {% assign status_class = "building" %}
+  {% when "launched" %}
+    {% assign status_label = "Launched" %}
+    {% assign status_class = "launched" %}
+  {% when "paused" %}
+    {% assign status_label = "Paused" %}
+    {% assign status_class = "paused" %}
+  {% when "idea" %}
+    {% assign status_label = "Idea" %}
+    {% assign status_class = "idea" %}
+  {% else %}
+    {% assign status_label = raw_status | capitalize %}
+    {% assign status_class = "other" %}
+{% endcase %}
+<span class="status-badge status-badge--{{ status_class }}">
+  <span class="status-dot" aria-hidden="true"></span>
+  {{ status_label }}
+</span>
+

@@ -1,0 +1,74 @@
+---
+layout: default
+---
+{% assign project_key = page.project_id | default: page.slug %}
+{% assign project_status = page.status | default: "idea" | downcase | strip %}
+{% assign related_posts = site.posts | where: "project", project_key %}
+
+<div class="container container--narrow">
+  <a class="back-link" href="{{ '/projects/' | relative_url }}">&larr; All Projects</a>
+
+  <header class="detail-header">
+    <div class="detail-badges">
+      {% include status-badge.html status=project_status %}
+      {% if page.stage and page.stage != "" %}
+        <span class="stage-pill">{{ page.stage }}</span>
+      {% endif %}
+    </div>
+
+    <h1 class="detail-title">{{ page.title }}</h1>
+
+    {% if page.summary and page.summary != "" %}
+      <p class="detail-lead">{{ page.summary }}</p>
+    {% endif %}
+
+    <div class="detail-meta-bar">
+      {% if page.started %}
+        <span class="meta-item">Started <time datetime="{{ page.started | date_to_xmlschema }}">{{ page.started | date: "%b %d, %Y" }}</time></span>
+      {% endif %}
+      {% if page.updated %}
+        {% if page.started %}<span class="meta-sep" aria-hidden="true">&middot;</span>{% endif %}
+        <span class="meta-item">Updated <time datetime="{{ page.updated | date_to_xmlschema }}">{{ page.updated | date: "%b %d, %Y" }}</time></span>
+      {% endif %}
+      {% if page.live_url and page.live_url != "" %}
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <a class="meta-link" href="{{ page.live_url }}" target="_blank" rel="noopener noreferrer">Live site &nearr;</a>
+      {% endif %}
+      {% if page.repo_url and page.repo_url != "" %}
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <a class="meta-link" href="{{ page.repo_url }}" target="_blank" rel="noopener noreferrer">Repository &nearr;</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <article class="prose">
+    {{ content }}
+  </article>
+
+  <section class="linked-journal" aria-labelledby="project-journal-heading">
+    <div class="section-header">
+      <h2 id="project-journal-heading" class="section-title">Project Journal</h2>
+      <span class="section-count">
+        {% if related_posts.size == 1 %}
+          1 entry
+        {% else %}
+          {{ related_posts.size }} entries
+        {% endif %}
+      </span>
+    </div>
+
+    {% if related_posts.size > 0 %}
+      <div class="journal-list">
+        {% for post in related_posts %}
+          {% include post-item.html post=post %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state empty-state--compact">
+        <p class="empty-state__text">No journal entries linked to this project yet.</p>
+        <p class="empty-state__hint">Add <code>project: {{ project_key }}</code> to a post's front matter in <code>_posts/</code> and it will appear here automatically.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+

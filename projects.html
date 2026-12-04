@@ -1,0 +1,85 @@
+---
+layout: default
+title: Projects
+permalink: /projects/
+---
+{% assign total_projects = site.projects | size %}
+{% assign count_building = 0 %}
+{% assign count_launched = 0 %}
+{% assign count_idea = 0 %}
+{% assign count_paused = 0 %}
+{% for p in site.projects %}
+  {% assign st = p.status | default: "idea" | downcase | strip %}
+  {% case st %}
+    {% when "building" %}{% assign count_building = count_building | plus: 1 %}
+    {% when "launched" %}{% assign count_launched = count_launched | plus: 1 %}
+    {% when "idea" %}{% assign count_idea = count_idea | plus: 1 %}
+    {% when "paused" %}{% assign count_paused = count_paused | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+
+<div class="container">
+  <header class="page-header">
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Every idea, active build, shipped project, and paused experiment in one place.</p>
+  </header>
+
+  {% if total_projects > 0 %}
+    <div class="filter-bar" data-filter-scope="projects">
+      <div class="filter-pills" role="group" aria-label="Filter projects by status">
+        <button type="button" class="filter-pill is-active" data-filter-value="all">
+          All <span class="filter-count">{{ total_projects }}</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-value="building">
+          <span class="status-dot status-dot--building" aria-hidden="true"></span>
+          Building <span class="filter-count">{{ count_building }}</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-value="idea">
+          <span class="status-dot status-dot--idea" aria-hidden="true"></span>
+          Idea <span class="filter-count">{{ count_idea }}</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-value="launched">
+          <span class="status-dot status-dot--launched" aria-hidden="true"></span>
+          Launched <span class="filter-count">{{ count_launched }}</span>
+        </button>
+        <button type="button" class="filter-pill" data-filter-value="paused">
+          <span class="status-dot status-dot--paused" aria-hidden="true"></span>
+          Paused <span class="filter-count">{{ count_paused }}</span>
+        </button>
+      </div>
+
+      <label class="search-box">
+        <span class="sr-only">Search projects</span>
+        <input type="search" class="search-input" data-search-input placeholder="Search projects...">
+      </label>
+    </div>
+
+    {% assign ordered_statuses = "building,launched,idea,paused" | split: "," %}
+    <div class="project-grid" data-filter-list="projects">
+      {% for target_status in ordered_statuses %}
+        {% for project in site.projects %}
+          {% assign p_status = project.status | default: "idea" | downcase | strip %}
+          {% if p_status == target_status %}
+            {% include project-card.html project=project %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+      {% for project in site.projects %}
+        {% assign p_status = project.status | default: "idea" | downcase | strip %}
+        {% unless ordered_statuses contains p_status %}
+          {% include project-card.html project=project %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+
+    <div class="empty-state empty-state--compact is-hidden" data-filter-empty="projects">
+      <p class="empty-state__text">No projects match your current filter.</p>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="empty-state__title">Your project database is ready</h2>
+      <p class="empty-state__text">Add your first Markdown file in <code>_projects/</code> (start from <code>_templates/project.md</code>) and set its <code>status</code> to <code>idea</code>, <code>building</code>, <code>launched</code>, or <code>paused</code>.</p>
+    </div>
+  {% endif %}
+</div>
+

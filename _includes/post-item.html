@@ -1,0 +1,50 @@
+{% assign post = include.post %}
+{% assign linked_project = nil %}
+{% if post.project and post.project != "" %}
+  {% for p in site.projects %}
+    {% assign p_key = p.project_id | default: p.slug %}
+    {% if p_key == post.project %}
+      {% assign linked_project = p %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+{% assign filter_project = post.project | default: "general" | downcase | strip %}
+{% if filter_project == "" %}{% assign filter_project = "general" %}{% endif %}
+{% capture search_blob %}{{ post.title }} {{ post.summary }} {{ linked_project.title }} {{ post.project }} {{ post.tags | join: " " }}{% endcapture %}
+
+<article class="journal-item" data-project="{{ filter_project | escape }}" data-search="{{ search_blob | downcase | strip | escape }}">
+  <div class="journal-item__meta">
+    <time class="mono-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
+    {% if linked_project %}
+      <a class="project-link-pill" href="{{ linked_project.url | relative_url }}">
+        <span class="status-dot status-dot--{{ linked_project.status | default: 'idea' | downcase | strip }}" aria-hidden="true"></span>
+        {{ linked_project.title }}
+      </a>
+    {% elsif post.project and post.project != "" %}
+      <span class="project-link-pill project-link-pill--static">{{ post.project }}</span>
+    {% endif %}
+  </div>
+
+  <h3 class="journal-item__title">
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+  </h3>
+
+  {% if post.summary and post.summary != "" %}
+    <p class="journal-item__summary">{{ post.summary }}</p>
+  {% else %}
+    {% assign fallback_excerpt = post.excerpt | strip_html | normalize_whitespace | truncatewords: 28 %}
+    {% if fallback_excerpt != "" %}
+      <p class="journal-item__summary">{{ fallback_excerpt }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if post.tags and post.tags.size > 0 %}
+    <div class="tag-row">
+      {% for tag in post.tags %}
+        <span class="tag-chip">#{{ tag }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+</article>
+

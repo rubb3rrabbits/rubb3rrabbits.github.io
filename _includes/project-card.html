@@ -1,0 +1,39 @@
+{% assign project = include.project %}
+{% assign p_status = project.status | default: "idea" | downcase | strip %}
+{% assign p_key = project.project_id | default: project.slug %}
+{% assign p_posts = site.posts | where: "project", p_key %}
+{% assign p_post_count = p_posts | size %}
+{% assign p_date = project.updated | default: project.started %}
+{% capture search_blob %}{{ project.title }} {{ project.summary }} {{ project.stage }} {{ p_status }}{% endcapture %}
+
+<article class="project-card" data-status="{{ p_status }}" data-search="{{ search_blob | downcase | strip | escape }}">
+  <div class="project-card__top">
+    {% include status-badge.html status=p_status %}
+    {% if project.stage and project.stage != "" %}
+      <span class="stage-pill">{{ project.stage }}</span>
+    {% endif %}
+  </div>
+
+  <h3 class="project-card__title">
+    <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
+  </h3>
+
+  {% if project.summary and project.summary != "" %}
+    <p class="project-card__summary">{{ project.summary }}</p>
+  {% endif %}
+
+  <div class="project-card__meta">
+    <span class="meta-item">
+      {% if p_post_count == 1 %}
+        1 journal entry
+      {% else %}
+        {{ p_post_count }} journal entries
+      {% endif %}
+    </span>
+    {% if p_date %}
+      <span class="meta-sep" aria-hidden="true">&middot;</span>
+      <time class="meta-item" datetime="{{ p_date | date_to_xmlschema }}">Updated {{ p_date | date: "%b %d, %Y" }}</time>
+    {% endif %}
+  </div>
+</article>
+

@@ -1,9 +1,53 @@
-title: Observational Chronicles
-email: editor@example.com
+# Site identity — edit these anytime to rebrand your site
+title: "Build Log"
+tagline: "Documenting my projects, where they stand, and what I'm learning along the way."
 description: >-
-  A collection of field notes, tragic occurrences, and everyday archeology.
+  A personal project database and builder's journal tracking ideas, active builds,
+  launched work, and lessons learned.
+author: "rubb3rrabbits"
+github_username: "rubb3rrabbits"
+
+# URL settings for GitHub Pages
 baseurl: ""
-url: ""
+url: "https://rubb3rrabbits.github.io"
+
+# Markdown & build settings
 markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter_opts:
+    disable: false
+
+permalink: /journal/:year/:month/:day/:title/
+
+# Collections
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+# Default layouts & front matter
+defaults:
+  - scope:
+      path: ""
+      type: "projects"
+    values:
+      layout: "project"
+      status: "idea"
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
+
+# GitHub Pages supported plugins
 plugins:
   - jekyll-feed
+
+# Keep helper files out of the built site
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - _templates
+  - vendor

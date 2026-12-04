@@ -2,12 +2,105 @@
 layout: default
 title: Home
 ---
-<h2>Recent Essays</h2>
-<ul class="posts">
-  {% for post in site.posts %}
-    <li>
-      <span class="meta">{{ post.date | date: "%b %d, %Y" }}</span><br>
-      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    </li>
-  {% endfor %}
-</ul>
+{% assign total_projects = site.projects | size %}
+{% assign total_posts = site.posts | size %}
+{% assign count_building = 0 %}
+{% assign count_launched = 0 %}
+{% assign count_idea = 0 %}
+{% assign count_paused = 0 %}
+{% for p in site.projects %}
+  {% assign st = p.status | default: "idea" | downcase | strip %}
+  {% case st %}
+    {% when "building" %}{% assign count_building = count_building | plus: 1 %}
+    {% when "launched" %}{% assign count_launched = count_launched | plus: 1 %}
+    {% when "idea" %}{% assign count_idea = count_idea | plus: 1 %}
+    {% when "paused" %}{% assign count_paused = count_paused | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+
+<div class="container">
+  <section class="hero">
+    <p class="hero-eyebrow">Project Database &amp; Build Journal</p>
+    <h1 class="hero-title">{{ site.title }}</h1>
+    <p class="hero-tagline">{{ site.tagline }}</p>
+
+    <div class="stats-strip" aria-label="Site summary">
+      <a class="stat-pill" href="{{ '/projects/' | relative_url }}">
+        <span class="stat-pill__value">{{ total_projects }}</span>
+        <span class="stat-pill__label">Projects</span>
+      </a>
+      <a class="stat-pill" href="{{ '/projects/' | relative_url }}#building">
+        <span class="stat-pill__value">{{ count_building }}</span>
+        <span class="stat-pill__label"><span class="status-dot status-dot--building" aria-hidden="true"></span>Building</span>
+      </a>
+      <a class="stat-pill" href="{{ '/projects/' | relative_url }}#launched">
+        <span class="stat-pill__value">{{ count_launched }}</span>
+        <span class="stat-pill__label"><span class="status-dot status-dot--launched" aria-hidden="true"></span>Launched</span>
+      </a>
+      <a class="stat-pill" href="{{ '/journal/' | relative_url }}">
+        <span class="stat-pill__value">{{ total_posts }}</span>
+        <span class="stat-pill__label">Journal Entries</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="home-projects-heading">
+    <div class="section-header">
+      <h2 id="home-projects-heading" class="section-title">Projects</h2>
+      <a class="section-link" href="{{ '/projects/' | relative_url }}">View all &rarr;</a>
+    </div>
+
+    {% if total_projects > 0 %}
+      {% assign rendered = 0 %}
+      {% assign ordered_statuses = "building,launched,idea,paused" | split: "," %}
+      <div class="project-grid">
+        {% for target_status in ordered_statuses %}
+          {% for project in site.projects %}
+            {% if rendered < 6 %}
+              {% assign p_status = project.status | default: "idea" | downcase | strip %}
+              {% if p_status == target_status %}
+                {% include project-card.html project=project %}
+                {% assign rendered = rendered | plus: 1 %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+        {% for project in site.projects %}
+          {% if rendered < 6 %}
+            {% assign p_status = project.status | default: "idea" | downcase | strip %}
+            {% unless ordered_statuses contains p_status %}
+              {% include project-card.html project=project %}
+              {% assign rendered = rendered | plus: 1 %}
+            {% endunless %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state__title">No projects recorded yet</h3>
+        <p class="empty-state__text">Copy <code>_templates/project.md</code> into <code>_projects/your-project.md</code> to add your first project to the database.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="home-section" aria-labelledby="home-journal-heading">
+    <div class="section-header">
+      <h2 id="home-journal-heading" class="section-title">Recent Journal Entries</h2>
+      <a class="section-link" href="{{ '/journal/' | relative_url }}">All entries &rarr;</a>
+    </div>
+
+    {% if total_posts > 0 %}
+      <div class="journal-list">
+        {% for post in site.posts limit: 5 %}
+          {% include post-item.html post=post %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3 class="empty-state__title">No journal entries yet</h3>
+        <p class="empty-state__text">Copy <code>_templates/journal-entry.md</code> into <code>_posts/YYYY-MM-DD-entry-title.md</code> to start documenting your journey.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+

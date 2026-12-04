@@ -1,0 +1,64 @@
+---
+layout: default
+title: Journal
+permalink: /journal/
+---
+{% assign total_posts = site.posts | size %}
+{% assign general_count = 0 %}
+{% for post in site.posts %}
+  {% if post.project == nil or post.project == "" %}
+    {% assign general_count = general_count | plus: 1 %}
+  {% endif %}
+{% endfor %}
+
+<div class="container container--narrow">
+  <header class="page-header">
+    <h1 class="page-title">Journal</h1>
+    <p class="page-subtitle">Build notes, progress updates, mistakes, and lessons learned along the way.</p>
+  </header>
+
+  {% if total_posts > 0 %}
+    <div class="filter-bar filter-bar--stacked" data-filter-scope="journal">
+      <div class="filter-pills" role="group" aria-label="Filter journal entries by project">
+        <button type="button" class="filter-pill is-active" data-filter-value="all">
+          All <span class="filter-count">{{ total_posts }}</span>
+        </button>
+        {% for project in site.projects %}
+          {% assign p_key = project.project_id | default: project.slug %}
+          {% assign p_posts = site.posts | where: "project", p_key %}
+          {% if p_posts.size > 0 %}
+            <button type="button" class="filter-pill" data-filter-value="{{ p_key | downcase | escape }}">
+              {{ project.title }} <span class="filter-count">{{ p_posts.size }}</span>
+            </button>
+          {% endif %}
+        {% endfor %}
+        {% if general_count > 0 %}
+          <button type="button" class="filter-pill" data-filter-value="general">
+            General <span class="filter-count">{{ general_count }}</span>
+          </button>
+        {% endif %}
+      </div>
+
+      <label class="search-box">
+        <span class="sr-only">Search journal entries</span>
+        <input type="search" class="search-input" data-search-input placeholder="Search journal entries...">
+      </label>
+    </div>
+
+    <div class="journal-list" data-filter-list="journal">
+      {% for post in site.posts %}
+        {% include post-item.html post=post %}
+      {% endfor %}
+    </div>
+
+    <div class="empty-state empty-state--compact is-hidden" data-filter-empty="journal">
+      <p class="empty-state__text">No journal entries match your current filter.</p>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 class="empty-state__title">No journal entries yet</h2>
+      <p class="empty-state__text">Create a file in <code>_posts/YYYY-MM-DD-your-title.md</code> using <code>_templates/journal-entry.md</code>. Link it to any project by setting <code>project: your-project-slug</code> in the front matter.</p>
+    </div>
+  {% endif %}
+</div>
+
